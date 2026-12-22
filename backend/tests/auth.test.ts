@@ -1,9 +1,18 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import bcrypt from 'bcrypt';
-import jwt from 'jsonwebtoken';
 import { prisma } from '../src/database/connection.js';
-import { createUser, PASSWORD, request, resetUsers, startApi, stopApi } from './setup/helpers.js';
+import {
+  createUser,
+  PASSWORD,
+  request,
+  resetUsers,
+  sessionCookie,
+  sessionFor,
+  startApi,
+  stopApi,
+} from './setup/helpers.js';
 
 before(startApi);
 beforeEach(resetUsers);
@@ -70,17 +79,52 @@ describe('POST /auth/register', () => {
 });
 
 describe('POST /auth/login', () => {
-  it('devolve token e usuário, sem a senha', async () => {
+  it('abre a sessão num cookie protegido e devolve o usuário, sem a senha', async () => {
     const user = await createUser(valid.email, 'ADMIN');
     const response = await login({ email: valid.email, password: PASSWORD });
 
     assert.equal(response.status, 200);
-    assert.deepEqual(response.body.user, { id: user.id, name: user.name, email: user.email, role: 'ADMIN' });
+    assert.deepEqual(response.body, {
+      user: { id: user.id, name: user.name, email: user.email, role: 'ADMIN' },
+    });
 
-    const payload = jwt.verify(response.body.token, process.env.JWT_SECRET as string) as jwt.JwtPayload;
-    assert.equal(payload.id, user.id);
-    assert.equal(payload.role, 'ADMIN');
-    assert.equal((payload.exp ?? 0) - (payload.iat ?? 0), 3600);
+    const { attributes } = sessionCookie(response);
+    assert.match(attributes, /HttpOnly/);
+    assert.match(attributes, /SameSite=Lax/);
+    assert.match(attributes, /Max-Age=604800/); // 7 dias
+  });
+
+  it('guarda no banco só o hash da sessão, com validade de 7 dias', async () => {
+    const user = await createUser(valid.email);
+    const { value } = sessionCookie(await login({ email: valid.email, password: PASSWORD }));
+
+    const session = await prisma.session.findFirstOrThrow({ where: { userId: user.id } });
+    assert.notEqual(session.tokenHash, value);
+    assert.equal(session.tokenHash, createHash('sha256').update(value).digest('hex'));
+    const days = (session.expiresAt.getTime() - Date.now()) / 86_400_000;
+    assert.ok(days > 6.99 && days <= 7, `${days} dias`);
+  });
+
+  it('entrar de novo no mesmo navegador encerra a sessão anterior', async () => {
+    const user = await createUser(valid.email);
+    const old = await sessionFor(user);
+    const response = await request('/auth/login', {
+      method: 'POST',
+      session: old,
+      body: { email: valid.email, password: PASSWORD },
+    });
+
+    assert.equal((await request('/auth/me', { session: old })).status, 401);
+    assert.equal((await request('/auth/me', { session: sessionCookie(response).value })).status, 200);
+  });
+
+  it('apaga as sessões vencidas', async () => {
+    const user = await createUser(valid.email);
+    await sessionFor(user);
+    await prisma.session.updateMany({ data: { expiresAt: new Date(Date.now() - 1000) } });
+    await login({ email: valid.email, password: PASSWORD });
+
+    assert.equal(await prisma.session.count(), 1);
   });
 
   it('dá a mesma resposta para senha errada e email inexistente', async () => {
@@ -92,11 +136,58 @@ describe('POST /auth/login', () => {
     assert.equal(unknownEmail.status, 401);
     assert.deepEqual(wrongPassword.body, { error: 'Credenciais inválidas' });
     assert.deepEqual(unknownEmail.body, wrongPassword.body);
+    assert.equal(await prisma.session.count(), 0);
   });
 
   it('recusa campos faltando ou de outro tipo', async () => {
     for (const body of [{}, { email: valid.email }, { email: { contains: '@' }, password: PASSWORD }]) {
       assert.equal((await login(body)).status, 400);
     }
+  });
+});
+
+describe('GET /auth/me', () => {
+  it('devolve o usuário da sessão, sem a senha', async () => {
+    const user = await createUser(valid.email);
+    const response = await request('/auth/me', { session: await sessionFor(user) });
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(response.body, {
+      user: { id: user.id, name: user.name, email: user.email, role: 'USER' },
+    });
+  });
+
+  it('recusa quem não tem sessão', async () => {
+    assert.equal((await request('/auth/me')).status, 401);
+  });
+});
+
+describe('POST /auth/logout', () => {
+  it('encerra só a sessão atual, que deixa de valer mesmo se copiada', async () => {
+    const user = await createUser(valid.email);
+    const [current, other] = [await sessionFor(user), await sessionFor(user)];
+    const response = await request('/auth/logout', { method: 'POST', session: current });
+
+    assert.equal(response.status, 204);
+    assert.equal(sessionCookie(response).value, '');
+    assert.equal((await request('/auth/me', { session: current })).status, 401);
+    assert.equal((await request('/auth/me', { session: other })).status, 200);
+  });
+
+  it('não falha sem sessão', async () => {
+    assert.equal((await request('/auth/logout', { method: 'POST' })).status, 204);
+  });
+});
+
+describe('Pedidos de outros sites', () => {
+  it('são recusados quando alteram algo', async () => {
+    const session = await sessionFor(await createUser(valid.email));
+    const send = (Origin: string) => request('/auth/logout', { method: 'POST', session, headers: { Origin } });
+
+    for (const origin of ['https://outro-site.test', 'http://localhost:9999', 'null']) {
+      assert.equal((await send(origin)).status, 403, origin);
+    }
+    assert.equal((await request('/auth/me', { session })).status, 200);
+    assert.equal((await send('http://localhost:5173')).status, 204);
   });
 });

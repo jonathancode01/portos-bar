@@ -1,10 +1,10 @@
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import bcrypt from 'bcrypt';
-import jwt from 'jsonwebtoken';
 import { app } from '../../src/app.js';
 import { prisma } from '../../src/database/connection.js';
 import type { Role } from '../../src/generated/prisma/client.js';
+import { createSession } from '../../src/modules/auth/session.service.js';
 import { assertTestDatabaseName } from './test-database.js';
 
 export const PASSWORD = 'senha-de-teste';
@@ -21,7 +21,8 @@ interface RequestOptions {
   body?: unknown;
   /** Corpo enviado como está, sem converter para JSON. */
   rawBody?: string;
-  token?: string;
+  /** Código da sessão, enviado no cookie. */
+  session?: string;
   headers?: Record<string, string>;
 }
 
@@ -54,7 +55,7 @@ export async function request(path: string, options: RequestOptions = {}): Promi
   const { port } = server.address() as AddressInfo;
 
   const headers: Record<string, string> = { 'Content-Type': 'application/json', ...options.headers };
-  if (options.token) headers.Authorization = `Bearer ${options.token}`;
+  if (options.session) headers.Cookie = `portos_session=${options.session}`;
   const body = options.rawBody ?? (options.body === undefined ? undefined : JSON.stringify(options.body));
 
   const response = await fetch(`http://127.0.0.1:${port}${path}`, {
@@ -86,10 +87,15 @@ export async function createUser(email: string, role: Role = 'USER') {
   return prisma.user.create({ data: { name: 'Pessoa Fictícia', email, password, role } });
 }
 
-export function signToken(payload: object, options: jwt.SignOptions = {}): string {
-  return jwt.sign(payload, process.env.JWT_SECRET as string, options);
+/** Abre uma sessão direto no banco, sem passar pelo login. */
+export function sessionFor(user: { id: number }): Promise<string> {
+  return createSession(user.id);
 }
 
-export function tokenFor(user: { id: number; email: string; role: Role }): string {
-  return signToken({ id: user.id, email: user.email, role: user.role });
+/** Código e atributos do cookie de sessão recebido na resposta. */
+export function sessionCookie(response: ApiResponse): { value: string; attributes: string } {
+  const cookie = response.headers.getSetCookie().find((item) => item.startsWith('portos_session='));
+  if (!cookie) throw new Error('A resposta não trouxe o cookie de sessão');
+  const [pair = '', ...attributes] = cookie.split('; ');
+  return { value: pair.slice('portos_session='.length), attributes: attributes.join('; ') };
 }

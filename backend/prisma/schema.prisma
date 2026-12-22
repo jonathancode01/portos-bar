@@ -25,6 +25,23 @@ model User {
   role      Role     @default(USER)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  sessions  Session[]
 
   @@map("users")
+}
+
+/// Login ativo. Sair, trocar a senha ou remover o usuário apaga a linha.
+model Session {
+  id        Int      @id @default(autoincrement())
+  /// SHA-256 do código guardado no cookie; o código em si nunca é salvo.
+  tokenHash String   @unique @db.Char(64)
+  userId    Int
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
 }

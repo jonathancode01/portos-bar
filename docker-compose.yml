@@ -23,8 +23,6 @@ services:
       - "127.0.0.1:3000:3000"
     environment:
       PORT: 3000
-      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env}
-      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
       # dentro do Docker, o host do banco é o nome do serviço
       DATABASE_URL: &database-url postgresql://postgres:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@postgres:5432/portos_bar
     depends_on:

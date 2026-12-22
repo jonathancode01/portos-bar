@@ -1,4 +1,4 @@
-import { Role } from '../../generated/prisma/client.js';
+import type { Role } from '../../generated/prisma/client.js';
 import { z } from 'zod';
 import { emailField, nameField, newPasswordField } from '../../shared/validation/fields.js';
 
@@ -19,13 +19,13 @@ export const loginSchema = z.object(
   bodyError,
 );
 
-/** Conteúdo do token de acesso. */
-export const authUserSchema = z.object({
-  id: z.int(),
-  email: z.string(),
-  role: z.enum(Role),
-});
-
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
-export type AuthUser = z.infer<typeof authUserSchema>;
+
+/** Usuário logado, sem a senha. */
+export interface AuthUser {
+  id: number;
+  name: string;
+  email: string;
+  role: Role;
+}

@@ -24,6 +24,7 @@ describe('API', () => {
     const { headers } = await request('/health', { headers: { Origin: 'https://outro-site.test' } });
 
     assert.equal(headers.get('access-control-allow-origin'), 'http://localhost:5173');
+    assert.equal(headers.get('access-control-allow-credentials'), 'true');
   });
 
   it('responde 404 para rota inexistente', async () => {

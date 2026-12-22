@@ -10,8 +10,10 @@ export const createUserSchema = z.object(
   bodyError,
 );
 
+/** O perfil não muda pela API: conta de cliente não vira ADMIN. */
 export const updateUserSchema = createUserSchema
   .partial()
+  .extend({ role: z.undefined({ error: 'O perfil não pode ser alterado' }).optional() })
   .refine((data) => Object.values(data).some((value) => value !== undefined), 'Nenhum campo para atualizar');
 
 /** Id vindo da URL; o limite é o do tipo inteiro do PostgreSQL. */
