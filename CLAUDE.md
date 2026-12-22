@@ -1,0 +1,51 @@
+# PORTO'S BAR
+
+Sistema de gestão de eventos de open bar: orçamento, contrato, pagamento e organização. Responda em português.
+Stack, comandos e rotas: `README.md`. Fases, arquitetura e decisões em aberto: `docs/plano-do-sistema.md`.
+
+## Autorização
+
+- **Documentação ou plano aprovado não autoriza a implementação.** Cada fase ou incremento exige um "pode iniciar" próprio.
+- Uma fase por vez, em incrementos pequenos. Não antecipe funcionalidades futuras.
+- Antes de implementar, apresente objetivo, arquitetura, estrutura de diretórios, responsabilidades, dependências e plano de execução.
+- Em pedidos de revisão, primeiro só aponte os problemas; corrija depois de autorizado.
+- Commit e push somente a pedido explícito.
+- Migration: apresente para revisão e aguarde autorização antes de executar, inclusive no banco de testes. Nunca altere uma já aplicada; crie outra.
+- Não faça reset de banco, não apague dados e não altere configurações de produção.
+
+## Dados e segredos
+
+- **Nunca use dados reais de clientes** em desenvolvimento, testes, documentação ou Git. Use dados fictícios e e-mails `@exemplo.test`.
+- Não exponha senhas, tokens ou segredos em logs, código ou respostas.
+- Nunca versione `.env`, `*.dump` ou contratos preenchidos. O repositório é público.
+
+## Nome
+
+- O sistema se chama **PORTO'S BAR**. O nome antigo, `sistec`, continua só no banco de dados, no repositório e na pasta: renomear o banco ou a pasta sem migrar o volume do Docker abre um banco vazio.
+
+## Regras de negócio
+
+- Não invente nem presuma preços, descontos, multas, prazos, parcelas ou cláusulas de contrato. Registre a origem de cada regra.
+- Decisões em aberto ficam na seção 6 do plano; pergunte antes de implementar o que depende delas.
+- Dinheiro: guarde em centavos (inteiro), nunca em ponto flutuante. Totais são calculados no backend.
+- Orçamento enviado e contrato assinado não são editados: mudança gera nova versão.
+
+## Segurança
+
+- Toda autorização é validada no backend; esconder um botão não é proteção.
+- Cadastro público nunca cria `ADMIN`.
+- Nenhuma resposta da API devolve hash de senha.
+
+## Desenvolvimento
+
+- Analise os arquivos antes de editar; altere só o necessário e explique motivo e impacto. Reutilize o que existe e evite dependências novas.
+- Execute os testes de cada etapa e não avance com falhas.
+- Ao concluir, informe arquivos alterados, comandos, resultados e pendências. Não declare nada pronto sem evidência.
+
+## Situação atual (22/12/2026; atualize quando mudar)
+
+- Funciona: landing, cadastro, login, dashboard (vazio) e API `/users` só para `ADMIN`.
+- Fase 1, incremento 1.1 (limpeza) concluído em 22/12/2026, na branch `fase-1/limpeza`. Lint, build e tipos do frontend sem erros.
+- Ainda não há testes automatizados no repositório (incremento 1.4).
+- Componentes shadcn/ui sem uso foram removidos: adicione só os necessários, com `npx shadcn@latest add <nome>`.
+- **Próximo passo: incremento 1.2 (TypeScript no backend), aguardando "pode iniciar".**
