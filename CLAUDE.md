@@ -45,7 +45,9 @@ Stack, comandos e rotas: `README.md`. Fases, arquitetura e decisões em aberto: 
 ## Situação atual (22/12/2026; atualize quando mudar)
 
 - Funciona: landing, cadastro, login, dashboard (vazio) e API `/users` só para `ADMIN`.
-- Fase 1, incremento 1.1 (limpeza) concluído em 22/12/2026, na branch `fase-1/limpeza`. Lint, build e tipos do frontend sem erros.
+- Fase 1: incrementos 1.1 (limpeza) e 1.2 (backend em TypeScript, com zod e helmet) concluídos em 22/12/2026.
+- Verificações: `npm run typecheck` em `backend/`; `npm run lint` e `npm run build` em `frontend/`.
+- `npm audit`: frontend sem avisos; backend com 4 avisos altos na CLI do Prisma 6. A correção exige o Prisma 7, que depende do Node atualizado no 1.3.
 - Ainda não há testes automatizados no repositório (incremento 1.4).
 - Componentes shadcn/ui sem uso foram removidos: adicione só os necessários, com `npx shadcn@latest add <nome>`.
-- **Próximo passo: incremento 1.2 (TypeScript no backend), aguardando "pode iniciar".**
+- **Próximo passo: incremento 1.3 (Docker), aguardando "pode iniciar".**

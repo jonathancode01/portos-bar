@@ -1,7 +1,6 @@
 // Promove um usuário já cadastrado a administrador.
 // Uso: npm run make-admin -- email@exemplo.com
-import 'dotenv/config';
-import prisma from '../src/prisma/client.js';
+import { prisma } from '../database/connection.js';
 
 const email = process.argv[2];
 
