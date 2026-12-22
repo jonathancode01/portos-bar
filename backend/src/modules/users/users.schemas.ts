@@ -1,4 +1,4 @@
-import { Role } from '@prisma/client';
+import { Role } from '../../generated/prisma/client.js';
 import { z } from 'zod';
 import { emailField, nameField, newPasswordField } from '../../shared/validation/fields.js';
 

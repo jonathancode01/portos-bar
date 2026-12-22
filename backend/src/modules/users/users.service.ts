@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client';
+import type { Prisma } from '../../generated/prisma/client.js';
 import bcrypt from 'bcrypt';
 import { prisma } from '../../database/connection.js';
 import { isNotFound, isUniqueViolation } from '../../database/errors.js';

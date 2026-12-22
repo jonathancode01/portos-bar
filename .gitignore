@@ -1,0 +1,14 @@
+# Dependências e build
+node_modules
+dist
+
+# Variáveis de ambiente (nunca versionar)
+.env
+.env.*
+!.env.example
+
+# Backups do banco (dados pessoais): nunca versionar
+*.dump
+
+# Prisma Client gerado
+backend/src/generated

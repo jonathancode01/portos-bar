@@ -1,7 +1,10 @@
-import dotenv from 'dotenv';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import { z } from 'zod';
 
-dotenv.config({ quiet: true });
+// Fora do Docker, lê o .env da raiz do projeto. No Docker, as variáveis vêm do docker-compose.
+const envFile = path.resolve(import.meta.dirname, '../../../.env');
+if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
@@ -19,7 +22,7 @@ const result = envSchema.safeParse(process.env);
 
 if (!result.success) {
   // mostra só o nome da variável e o motivo, nunca o valor
-  console.error('Configuração inválida no backend/.env:');
+  console.error('Configuração inválida no .env:');
   for (const issue of result.error.issues) {
     console.error(`- ${issue.path.join('.')}: ${issue.message}`);
   }

@@ -1,15 +1,13 @@
-FROM node:18-alpine
+FROM node:24-alpine
 
 WORKDIR /app
 
-COPY package*.json ./
-
-RUN npm install --include=dev
+COPY package.json package-lock.json ./
+RUN npm ci
 
 COPY . .
 
-RUN npx prisma generate
-
 EXPOSE 3000
 
+# "npm run dev" gera o Prisma Client antes de iniciar
 CMD ["npm", "run", "dev"]

@@ -13,10 +13,10 @@ O Porto's Bar é um sistema desenvolvido para centralizar e automatizar todo o f
 ## Stack
 
 ### Backend
-- **Node.js** + **Express 5** + **TypeScript** (modo `strict`)
+- **Node.js 24** + **Express 5** + **TypeScript** (modo `strict`)
 - **zod** para validar entradas e variáveis de ambiente
 - **helmet** para os cabeçalhos de segurança
-- **Prisma ORM** + **PostgreSQL**
+- **Prisma 7** + **PostgreSQL 16**
 - **JWT** para autenticação
 - **bcrypt** para hash de senhas
 - Arquitetura modular: `routes / schemas / controller / service`
@@ -44,7 +44,8 @@ O Porto's Bar é um sistema desenvolvido para centralizar e automatizar todo o f
 
 ```
 portos-bar/
-├── docker-compose.yml
+├── docker-compose.yml       # postgres → migrate → api → frontend
+├── .env.example
 ├── backend/
 │   ├── prisma/
 │   │   ├── schema.prisma
@@ -77,11 +78,24 @@ portos-bar/
 ### Pré-requisitos
 - Docker e Docker Compose instalados
 
+### Variáveis de ambiente
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Preencha no `.env` da raiz, com um valor aleatório diferente para cada um:
+
+- `JWT_SECRET`: mínimo de 32 caracteres; sem ele a API não inicia
+- `POSTGRES_PASSWORD`: só letras e números
+
 ### Subindo os serviços
 
 ```bash
 docker compose up --build
 ```
+
+As migrations pendentes são aplicadas sozinhas pelo serviço `migrate`, antes de a API subir.
 
 Quando as dependências mudarem, use `-V` para o Docker não reaproveitar o `node_modules` antigo
 (os dados do banco são mantidos):
@@ -94,15 +108,17 @@ docker compose up --build -d -V
 |---------------|-------------------------|
 | Frontend      | http://localhost:5173   |
 | API           | http://localhost:3000   |
-| Prisma Studio | http://localhost:5555   |
 | PostgreSQL    | localhost:5432          |
 
-### Variáveis de ambiente
+As portas só respondem no próprio computador, não na rede.
 
-```bash
-cp backend/.env.example backend/.env
-# depois, preencha o JWT_SECRET no backend/.env (mínimo de 32 caracteres; sem ele a API não inicia)
-```
+### Trocar a senha do banco
+
+O PostgreSQL só lê `POSTGRES_PASSWORD` ao criar o banco. Para trocar depois:
+
+1. Com o sistema no ar, rode `docker compose exec postgres psql -U postgres -d portos_bar` e, dentro dele, `\password postgres`
+2. Coloque a mesma senha no `.env`, em `POSTGRES_PASSWORD` e `DATABASE_URL`
+3. Rode `docker compose up -d`
 
 ---
 
@@ -135,11 +151,14 @@ model User {
 }
 ```
 
-### Executar migrations
+### Migrations
+
+O `docker compose up` aplica as pendentes. Para criar uma nova, preencha `DATABASE_URL` no `.env` e, com o banco no ar:
 
 ```bash
 cd backend
-npx prisma migrate dev
+npm install
+npx prisma migrate dev --name nome-da-mudanca
 ```
 
 ---

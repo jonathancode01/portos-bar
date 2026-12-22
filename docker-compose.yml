@@ -1,14 +1,14 @@
-version: '3.9'
+# nome fixo: os dados do banco não dependem do nome da pasta
+name: portos-bar
 
+# As portas são publicadas só em 127.0.0.1: acessíveis neste computador, não pela rede.
 services:
   # ============== FRONTEND ==============
   frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
+    build: ./frontend
     container_name: frontend
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
     volumes:
       - ./frontend:/app
       - /app/node_modules
@@ -17,38 +17,55 @@ services:
 
   # ============== BACKEND ==============
   api:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+    build: ./backend
     container_name: api
     ports:
-      - "3000:3000"
-      - "5555:5555" # porta do prisma studio
-    env_file:
-      - ./backend/.env
+      - "127.0.0.1:3000:3000"
+    environment:
+      PORT: 3000
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+      # dentro do Docker, o host do banco é o nome do serviço
+      DATABASE_URL: &database-url postgresql://postgres:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@postgres:5432/portos_bar
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+
+  # Aplica as migrations pendentes e termina; a API só sobe se der certo.
+  migrate:
+    build: ./backend
+    container_name: migrate
+    command: npx prisma migrate deploy
+    environment:
+      DATABASE_URL: *database-url
     depends_on:
       postgres:
         condition: service_healthy
     volumes:
-      - ./backend:/app
-      - /app/node_modules
-    command: npm run dev
+      - ./backend/prisma:/app/prisma:ro
+    restart: "no"
 
   # ============== BANCO DE DADOS ==============
   postgres:
     image: postgres:16
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d portos_bar"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
     container_name: postgres
     environment:
-      POSTGRES_DB: sistec
+      POSTGRES_DB: portos_bar
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      # só vale na criação do banco; para trocar depois, veja o README
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
