@@ -1,4 +1,4 @@
-import type { Role } from '@prisma/client';
+import type { Role } from '../../generated/prisma/client.js';
 import type { RequestHandler } from 'express';
 
 /** Libera a rota só para os perfis informados. Use depois de authMiddleware. */

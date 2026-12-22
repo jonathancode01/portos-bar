@@ -3,9 +3,11 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
+    "predev": "prisma generate",
     "dev": "tsx watch src/server.ts",
     "build": "prisma generate && tsc -p tsconfig.json",
     "start": "node dist/server.js",
+    "pretypecheck": "prisma generate",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "make-admin": "tsx src/scripts/make-admin.ts"
   },
@@ -14,10 +16,10 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
-    "@prisma/client": "^6.19.2",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
-    "dotenv": "^17.3.1",
     "express": "^5.2.1",
     "helmet": "^8.3.1",
     "jsonwebtoken": "^9.0.3",
@@ -29,9 +31,20 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^24.19.5",
-    "prisma": "^6.19.2",
+    "prisma": "^7.10.1",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3"
   },
-  "private": true
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "overrides": {
+    "prisma": {
+      "mysql2": "^3.27.0"
+    },
+    "@prisma/config": {
+      "effect": "^3.22.1"
+    }
+  }
 }
