@@ -1,6 +1,6 @@
 # Plano do sistema: PORTO'S BAR
 
-**Status:** Fase 1 em andamento; incremento 1.1 concluído em 22/12/2026. Este documento não autoriza implementação.
+**Status:** Fase 1 em andamento; incrementos 1.1 e 1.2 concluídos em 22/12/2026. Este documento não autoriza implementação.
 
 Segue o método do Thayná Analytics: fases pequenas, autorizadas uma a uma, com testes e regras registradas antes do código.
 
@@ -111,8 +111,8 @@ Package 1─N PackageItem
 | Incremento | Conteúdo |
 |---|---|
 | 1.1 Limpeza (concluído) | Remover arquivos vazios e código sem uso, unificar os dois caminhos de autenticação, corrigir os 8 erros de lint |
-| 1.2 TypeScript | Converter o backend, validar as variáveis de ambiente, usar uma só conexão do Prisma, adicionar `helmet` |
-| 1.3 Docker | Node 24, serviço `migrate`, banco só em `127.0.0.1`, `.dockerignore`, `.env` na raiz |
+| 1.2 TypeScript (concluído) | Converter o backend, validar as variáveis de ambiente, usar uma só conexão do Prisma, adicionar `helmet` |
+| 1.3 Docker | Node 24, Prisma 7 (corrige os 4 avisos restantes do `npm audit`), serviço `migrate`, banco só em `127.0.0.1`, `.dockerignore`, `.env` na raiz |
 | 1.4 Testes | Banco `*_test`, testes de saúde, autenticação e usuários |
 
 - **Dependências novas:** `typescript`, `tsx`, `zod`, `helmet` e os tipos. Saem `bcryptjs`, `nodemon` e, no frontend, os componentes sem uso.

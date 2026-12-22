@@ -13,11 +13,13 @@ O Porto's Bar é um sistema desenvolvido para centralizar e automatizar todo o f
 ## Stack
 
 ### Backend
-- **Node.js** + **Express 5**
+- **Node.js** + **Express 5** + **TypeScript** (modo `strict`)
+- **zod** para validar entradas e variáveis de ambiente
+- **helmet** para os cabeçalhos de segurança
 - **Prisma ORM** + **PostgreSQL**
 - **JWT** para autenticação
 - **bcrypt** para hash de senhas
-- Arquitetura modular: `controller / service / repository`
+- Arquitetura modular: `routes / schemas / controller / service`
 
 ### Frontend
 - **React 19** + **Vite**
@@ -48,11 +50,15 @@ portos-bar/
 │   │   ├── schema.prisma
 │   │   └── migrations/
 │   └── src/
-│       ├── app.js
-│       ├── server.js
-│       └── modules/
-│           ├── auth/        # login, register, JWT middleware
-│           └── users/       # CRUD de usuários (admin only)
+│       ├── app.ts           # monta o Express sem abrir porta
+│       ├── server.ts        # abre a porta
+│       ├── config/          # variáveis de ambiente validadas
+│       ├── database/        # conexão única do Prisma
+│       ├── modules/
+│       │   ├── auth/        # login, register, JWT middleware
+│       │   └── users/       # CRUD de usuários (admin only)
+│       ├── scripts/         # make-admin
+│       └── shared/          # erros, middlewares e validação
 └── frontend/
     └── src/
         ├── pages/           # Index, Login, Dashboard
@@ -77,6 +83,13 @@ portos-bar/
 docker compose up --build
 ```
 
+Quando as dependências mudarem, use `-V` para o Docker não reaproveitar o `node_modules` antigo
+(os dados do banco são mantidos):
+
+```bash
+docker compose up --build -d -V
+```
+
 | Serviço       | URL                     |
 |---------------|-------------------------|
 | Frontend      | http://localhost:5173   |
@@ -88,7 +101,7 @@ docker compose up --build
 
 ```bash
 cp backend/.env.example backend/.env
-# depois, preencha o JWT_SECRET no backend/.env
+# depois, preencha o JWT_SECRET no backend/.env (mínimo de 32 caracteres; sem ele a API não inicia)
 ```
 
 ---
@@ -137,7 +150,9 @@ npx prisma migrate dev
 
 ```bash
 npm run dev    # Desenvolvimento com hot reload
-npm start      # Produção
+npm run typecheck  # Verifica os tipos
+npm run build  # Compila para dist/
+npm start      # Produção (depois do build)
 npm run make-admin -- email@exemplo.com   # Torna um usuário já cadastrado admin
 ```
 
