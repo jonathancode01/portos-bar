@@ -1,4 +1,4 @@
-# Porto's Bar — Sistema de Gestão de Eventos
+# PORTO'S BAR — Sistema de Gestão de Eventos
 
 Sistema web para automatizar a **contratação, orçamento, contrato, pagamento e organização de eventos de open bar**.
 
@@ -24,7 +24,7 @@ O Porto's Bar é um sistema desenvolvido para centralizar e automatizar todo o f
 - **TailwindCSS v4**
 - **shadcn/ui** + **Radix UI**
 - **React Router v7**
-- **Framer Motion** + **tsParticles**
+- **Framer Motion**
 
 ---
 
@@ -41,7 +41,7 @@ O Porto's Bar é um sistema desenvolvido para centralizar e automatizar todo o f
 ## Estrutura do Projeto
 
 ```
-sistec-main/
+portos-bar/
 ├── docker-compose.yml
 ├── backend/
 │   ├── prisma/
