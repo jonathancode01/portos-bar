@@ -1,27 +1,28 @@
 import { UserService } from './user.service.js';
 
+// o Express 5 encaminha erros de funções async para o errorHandler
 export class UserController {
     constructor(){
         this.userService = new UserService();
     }
 
-    list = (req, res) => {
-        const users = this.userService.listUsers();
+    list = async (req, res) => {
+        const users = await this.userService.listUsers();
         return res.json(users);
     };
 
-    create = (req, res) => {
-        const user = this.userService.createUser(req.body);
+    create = async (req, res) => {
+        const user = await this.userService.createUser(req.body);
         return res.status(201).json(user);
     };
 
-    update = (req, res) => {
-        const user = this.userService.updateUser(req.params.id, req.body);
+    update = async (req, res) => {
+        const user = await this.userService.updateUser(req.params.id, req.body);
         return res.json(user);
     };
 
-    delete = (req, res) => {
-        this.userService.deleteUser(req.params.id);
+    delete = async (req, res) => {
+        await this.userService.deleteUser(req.params.id);
         return res.status(204).send();
     }
 }

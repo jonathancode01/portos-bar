@@ -1,37 +1,29 @@
-const users = [];
+import prisma from '../../prisma/client.js';
 
-// Esta classe UserRepository fornece métodos para buscar usuários por e-mail no array 'users'.
+// nunca devolve o hash da senha
+const publicFields = {
+    id: true,
+    name: true,
+    email: true,
+    role: true,
+    createdAt: true,
+    updatedAt: true
+};
+
 export class UserRepository {
-    findbyEmail(email) {
-        return users.find(u => u.email === email);
-    }
-
-    findbyId(id) {
-        return users.find(u => u.id === Number(id));
-    }
-
     findAll() {
-        return users;
+        return prisma.user.findMany({ select: publicFields, orderBy: { id: 'asc' } });
     }
 
-    create(user){
-        users.push(user);
-        return user;
+    create(data) {
+        return prisma.user.create({ data, select: publicFields });
     }
 
     update(id, data) {
-        const user = this.findbyId(id);
-        if(!user) return null;
-
-        Object.assign(user, data);
-        return user;
+        return prisma.user.update({ where: { id }, data, select: publicFields });
     }
 
-    delete(id){
-        const index = users.findIndex(u => u.id === Number(id));
-        if(index === -1) return false;
-
-        users.splice(index, 1);
-        return true;
+    delete(id) {
+        return prisma.user.delete({ where: { id }, select: publicFields });
     }
 }
