@@ -7,7 +7,7 @@ const router = Router();
 const controller = new UserController();
 
 router.use(authMiddleware);
-router.use(authorizeRoles('admin'));
+router.use(authorizeRoles('ADMIN'));
 
 router.get('/', controller.list);
 router.post('/', controller.create);

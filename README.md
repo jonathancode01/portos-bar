@@ -88,6 +88,7 @@ docker compose up --build
 
 ```bash
 cp backend/.env.example backend/.env
+# depois, preencha o JWT_SECRET no backend/.env
 ```
 
 ---
@@ -115,6 +116,7 @@ model User {
   name      String
   email     String   @unique
   password  String
+  role      Role     @default(USER) // ADMIN ou USER
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -136,6 +138,7 @@ npx prisma migrate dev
 ```bash
 npm run dev    # Desenvolvimento com hot reload
 npm start      # Produção
+npm run make-admin -- email@exemplo.com   # Torna um usuário já cadastrado admin
 ```
 
 ### Frontend

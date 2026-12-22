@@ -1,10 +1,12 @@
 // frontend/src/pages/Login.jsx
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { login as loginService, register as registerService } from "../services/auth.service"
+import { useAuth } from "../hooks/useAuth"
+import { register as registerService } from "../services/auth.service"
 
 export default function Login() {
   const navigate = useNavigate()
+  const { signIn } = useAuth()
 
   const [isRegister, setIsRegister] = useState(false)
   const [name, setName] = useState("")
@@ -29,9 +31,7 @@ export default function Login() {
         setEmail("")
         setPassword("")
       } else {
-        const data = await loginService(email, password)
-        localStorage.setItem("token", data.token)
-        localStorage.setItem("user", JSON.stringify(data.user))
+        await signIn(email, password)
         navigate("/dashboard")
       }
     } catch (err) {

@@ -1,7 +1,8 @@
 import express from 'express';
 import authRoutes from './modules/auth/auth.routes.js';
+import userRoutes from './modules/users/user.routes.js';
+import { errorHandler } from './shared/error/errorHandler.js';
 import cors from 'cors';
-import dotenv from 'dotenv';
 
 const app = express();
 
@@ -20,5 +21,9 @@ app.get('/health', (req, res) => {
 });
 
 app.use('/auth', authRoutes);
+app.use('/users', userRoutes);
+
+// tratamento de erros - DEPOIS das rotas
+app.use(errorHandler);
 
 export default app;
