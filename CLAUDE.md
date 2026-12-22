@@ -46,10 +46,10 @@ Stack, comandos e rotas: `README.md`. Fases, arquitetura e decisões em aberto: 
 ## Situação atual (22/12/2026; atualize quando mudar)
 
 - Funciona: landing, cadastro, login, dashboard (vazio) e API `/users` só para `ADMIN`.
-- Fase 1: incrementos 1.1 (limpeza), 1.2 (backend em TypeScript, com zod e helmet) e 1.3 (Docker, Node 24, Prisma 7) concluídos em 22/12/2026.
-- Verificações: `npm run typecheck` em `backend/`; `npm run lint` e `npm run build` em `frontend/`.
+- **Fase 1 concluída em 22/12/2026:** 1.1 (limpeza), 1.2 (backend em TypeScript, com zod e helmet), 1.3 (Docker, Node 24, Prisma 7) e 1.4 (testes).
+- Verificações: `docker compose exec api npm test` (banco `portos_bar_test`, nunca o real); `npm run typecheck` em `backend/`; `npm run lint` e `npm run build` em `frontend/`.
 - `npm audit` sem avisos. O `overrides` do `backend/package.json` força versões corrigidas de `mysql2` e `effect`, usadas só pela CLI do Prisma 7.10.1; remova-o quando o Prisma as atualizar. O `latest` do Prisma no npm é a 8 em testes: não instale.
 - O `.env` fica na raiz. O Prisma Client é gerado em `backend/src/generated` (fora do Git) por `npm run dev`, `build` e `typecheck`.
-- Ainda não há testes automatizados no repositório (incremento 1.4).
+- O GitHub roda tipos, testes, lint e build a cada PR (`.github/workflows/testes.yml`). O frontend ainda não tem testes próprios.
 - Componentes shadcn/ui sem uso foram removidos: adicione só os necessários, com `npx shadcn@latest add <nome>`.
-- **Próximo passo: incremento 1.4 (testes), aguardando "pode iniciar".**
+- **Próximo passo: Fase 2 (acesso). Apresente o plano e aguarde "pode iniciar".**

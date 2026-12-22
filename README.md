@@ -46,10 +46,12 @@ O Porto's Bar é um sistema desenvolvido para centralizar e automatizar todo o f
 portos-bar/
 ├── docker-compose.yml       # postgres → migrate → api → frontend
 ├── .env.example
+├── .github/workflows/       # testes automáticos no GitHub
 ├── backend/
 │   ├── prisma/
 │   │   ├── schema.prisma
 │   │   └── migrations/
+│   ├── tests/               # testes da API; setup/ prepara o banco de testes
 │   └── src/
 │       ├── app.ts           # monta o Express sem abrir porta
 │       ├── server.ts        # abre a porta
@@ -170,6 +172,7 @@ npx prisma migrate dev --name nome-da-mudanca
 ```bash
 npm run dev    # Desenvolvimento com hot reload
 npm run typecheck  # Verifica os tipos
+npm test       # Testes automáticos
 npm run build  # Compila para dist/
 npm start      # Produção (depois do build)
 npm run make-admin -- email@exemplo.com   # Torna um usuário já cadastrado admin
@@ -182,6 +185,22 @@ npm run dev    # Servidor de desenvolvimento
 npm run build  # Build de produção
 npm run lint   # Verificar código
 ```
+
+---
+
+## Testes
+
+Com o sistema no ar:
+
+```bash
+docker compose exec api npm test
+```
+
+Os testes usam um banco separado, `portos_bar_test`, criado automaticamente, e se recusam a rodar em
+um banco cujo nome não termine em `_test`. Os dados do `portos_bar` não são tocados.
+
+No GitHub, tipos, testes, lint e build rodam a cada pull request e a cada envio para a `main`
+(`.github/workflows/testes.yml`).
 
 ---
 
