@@ -15,7 +15,7 @@ try {
     console.error(`Nenhum usuário com o email ${email}`);
     process.exitCode = 1;
   } else {
-    console.log(`${email} agora é ADMIN. Faça login novamente para o perfil valer.`);
+    console.log(`${email} agora é ADMIN.`);
   }
 } finally {
   await prisma.$disconnect();

@@ -38,9 +38,14 @@ export async function createUser({ password, ...data }: CreateUserInput) {
   }
 }
 
-export async function updateUser(id: number, { password, ...data }: UpdateUserInput) {
-  const changes: Prisma.UserUpdateInput = { ...data };
-  if (password !== undefined) changes.password = await bcrypt.hash(password, 10);
+export async function updateUser(id: number, { name, email, password }: UpdateUserInput) {
+  const changes: Prisma.UserUpdateInput = {};
+  if (name !== undefined) changes.name = name;
+  if (email !== undefined) changes.email = email;
+  if (password !== undefined) {
+    changes.password = await bcrypt.hash(password, 10);
+    changes.sessions = { deleteMany: {} }; // senha nova encerra os logins abertos
+  }
 
   try {
     return await prisma.user.update({ where: { id }, data: changes, select: publicFields });

@@ -1,6 +1,6 @@
 # Plano do sistema: PORTO'S BAR
 
-**Status:** Fase 1 concluída em 22/12/2026; Fase 2 aguarda plano e autorização. Este documento não autoriza implementação.
+**Status:** Fase 1 concluída em 22/12/2026; Fase 2 em andamento; incremento 2.1 (sessão segura) concluído em 22/12/2026. Este documento não autoriza implementação.
 
 Segue o método do Thayná Analytics: fases pequenas, autorizadas uma a uma, com testes e regras registradas antes do código.
 
@@ -22,9 +22,10 @@ Cada fase depende da anterior.
 | 4. Clientes e eventos | Cadastro de clientes e dos eventos de cada um | Cadastrar, editar, buscar e arquivar |
 | 5. Orçamento | Pacotes, itens, cálculo do total, proposta em versões, pedido pela landing | O total confere com casos calculados à mão |
 | 6. Contrato | Contrato gerado do orçamento aceito, com situação e histórico | O contrato reflete a versão aceita |
-| 7. Pagamentos | Parcelas, vencimentos e baixa manual | O saldo confere em pagamento parcial e atraso |
+| 7. Pagamentos | Parcelas, vencimentos, baixa manual e custos do evento | O saldo confere em pagamento parcial e atraso |
 | 8. Organização | Agenda, checklist e responsáveis por evento | Conflitos de data são avisados |
-| 9. Produção | Hospedagem, HTTPS, backup e restauração testada | Um backup foi restaurado com sucesso |
+| 9. Indicadores | Painel do dono: eventos, recebido, a receber, atrasos, lucro e gráficos | Cada número confere com casos calculados à mão |
+| 10. Produção | Hospedagem, HTTPS, backup e restauração testada | Um backup foi restaurado com sucesso |
 
 ## 3. Arquitetura
 
@@ -124,10 +125,19 @@ Package 1─N PackageItem
 
 Nenhuma bloqueia a Fase 1.
 
-**Antes da Fase 2**
-1. Quem usa o sistema: só a equipe, ou o cliente também entra para ver seu evento?
-2. Se for só a equipe, o cadastro público deve ser desligado?
-3. O que um `USER` pode fazer que não seja exclusivo do `ADMIN`?
+**Decidido em 22/12/2026 (Fase 2)**
+
+1. O dono (`ADMIN`) vê tudo: solicitações, clientes, pagamentos, histórico e indicadores.
+2. O cliente (`USER`) tem conta e vê só as próprias solicitações e eventos. Nunca vê lucro nem custos.
+3. O cadastro público continua ligado, para os clientes.
+4. Conta de cliente não vira `ADMIN`. A do dono é criada por um comando no servidor.
+5. Sessão de 7 dias; bloqueio de 15 minutos após 5 senhas erradas; senha com no mínimo 8 caracteres.
+
+**Antes da Fase 4**
+
+- O sistema poderá enviar emails? Sem confirmar o email, não se deve ligar uma conta a eventos já cadastrados.
+- Haverá funcionários com acesso? Se sim, é preciso um terceiro perfil, sem acesso ao lucro.
+- Quais ideias para a área do cliente entram: linha do tempo, aceite da proposta, parcelas, contrato e recibos?
 
 **Antes da Fase 5**
 
@@ -156,7 +166,7 @@ A landing já anuncia estes pacotes, sem preço. Confirmar se continuam valendo:
 10. Qual é o sinal, em quantas vezes se parcela e qual é a multa por cancelamento?
 11. A baixa é manual, ou haverá integração com Pix ou cartão?
 
-**Antes da Fase 9**
+**Antes da Fase 10**
 
 12. Por quanto tempo guardar dados de clientes (LGPD) e quem pode pedir a exclusão?
 13. O segundo fator será obrigatório para `ADMIN`?

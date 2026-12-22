@@ -17,7 +17,7 @@ O Porto's Bar é um sistema desenvolvido para centralizar e automatizar todo o f
 - **zod** para validar entradas e variáveis de ambiente
 - **helmet** para os cabeçalhos de segurança
 - **Prisma 7** + **PostgreSQL 16**
-- **JWT** para autenticação
+- **Sessão no banco**, com cookie `HttpOnly`, para autenticação
 - **bcrypt** para hash de senhas
 - Arquitetura modular: `routes / schemas / controller / service`
 
@@ -58,7 +58,7 @@ portos-bar/
 │       ├── config/          # variáveis de ambiente validadas
 │       ├── database/        # conexão única do Prisma
 │       ├── modules/
-│       │   ├── auth/        # login, register, JWT middleware
+│       │   ├── auth/        # cadastro, login, sessão por cookie
 │       │   └── users/       # CRUD de usuários (admin only)
 │       ├── scripts/         # make-admin
 │       └── shared/          # erros, middlewares e validação
@@ -86,10 +86,9 @@ portos-bar/
 Copy-Item .env.example .env
 ```
 
-Preencha no `.env` da raiz, com um valor aleatório diferente para cada um:
+Preencha no `.env` da raiz:
 
-- `JWT_SECRET`: mínimo de 32 caracteres; sem ele a API não inicia
-- `POSTGRES_PASSWORD`: só letras e números
+- `POSTGRES_PASSWORD`: um valor aleatório, só com letras e números
 
 ### Subindo os serviços
 
@@ -130,6 +129,8 @@ O PostgreSQL só lê `POSTGRES_PASSWORD` ao criar o banco. Para trocar depois:
 |--------|----------------|-------------------|---------|
 | POST   | /auth/register | Cadastrar usuário | Público |
 | POST   | /auth/login    | Fazer login       | Público |
+| POST   | /auth/logout   | Sair              | Público |
+| GET    | /auth/me       | Quem está logado  | Logado  |
 | GET    | /users         | Listar usuários   | Admin   |
 | POST   | /users         | Criar usuário     | Admin   |
 | PUT    | /users/:id     | Atualizar usuário | Admin   |
@@ -150,6 +151,16 @@ model User {
   role      Role     @default(USER) // ADMIN ou USER
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  sessions  Session[]
+}
+
+// um login ativo; o banco guarda só o hash do código do cookie
+model Session {
+  id        Int      @id @default(autoincrement())
+  tokenHash String   @unique
+  userId    Int
+  expiresAt DateTime
+  createdAt DateTime @default(now())
 }
 ```
 

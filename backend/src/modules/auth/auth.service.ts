@@ -1,6 +1,4 @@
 import bcrypt from 'bcrypt';
-import jwt, { type SignOptions } from 'jsonwebtoken';
-import { env } from '../../config/env.js';
 import { prisma } from '../../database/connection.js';
 import { isUniqueViolation } from '../../database/errors.js';
 import { AppError } from '../../shared/errors/app-error.js';
@@ -18,7 +16,8 @@ export async function registerUser({ name, email, password }: RegisterInput): Pr
   }
 }
 
-export async function loginUser({ email, password }: LoginInput) {
+/** Confere email e senha. */
+export async function loginUser({ email, password }: LoginInput): Promise<AuthUser> {
   const user = await prisma.user.findUnique({ where: { email } });
 
   // mesma mensagem nos dois casos, para não revelar quais emails existem
@@ -26,11 +25,5 @@ export async function loginUser({ email, password }: LoginInput) {
     throw new AppError('Credenciais inválidas', 401);
   }
 
-  const payload: AuthUser = { id: user.id, email: user.email, role: user.role };
-  const token = jwt.sign(payload, env.JWT_SECRET, {
-    // formato já conferido em config/env.ts
-    expiresIn: env.JWT_EXPIRES_IN as NonNullable<SignOptions['expiresIn']>,
-  });
-
-  return { token, user: { id: user.id, name: user.name, email: user.email, role: user.role } };
+  return { id: user.id, name: user.name, email: user.email, role: user.role };
 }

@@ -34,7 +34,8 @@ Stack, comandos e rotas: `README.md`. Fases, arquitetura e decisões em aberto: 
 ## Segurança
 
 - Toda autorização é validada no backend; esconder um botão não é proteção.
-- Cadastro público nunca cria `ADMIN`.
+- Cadastro público nunca cria `ADMIN`, e a API não muda o perfil de uma conta. O dono vira `ADMIN` por `npm run make-admin`, no servidor.
+- O cliente (`USER`) só vê o que é dele; nunca vê lucro nem custos.
 - Nenhuma resposta da API devolve hash de senha.
 
 ## Desenvolvimento
@@ -45,11 +46,12 @@ Stack, comandos e rotas: `README.md`. Fases, arquitetura e decisões em aberto: 
 
 ## Situação atual (22/12/2026; atualize quando mudar)
 
-- Funciona: landing, cadastro, login, dashboard (vazio) e API `/users` só para `ADMIN`.
+- Funciona: landing, cadastro, login, dashboard (só o nome e o botão Sair) e API `/users` só para `ADMIN`.
 - **Fase 1 concluída em 22/12/2026:** 1.1 (limpeza), 1.2 (backend em TypeScript, com zod e helmet), 1.3 (Docker, Node 24, Prisma 7) e 1.4 (testes).
 - Verificações: `docker compose exec api npm test` (banco `portos_bar_test`, nunca o real); `npm run typecheck` em `backend/`; `npm run lint` e `npm run build` em `frontend/`.
 - `npm audit` sem avisos. O `overrides` do `backend/package.json` força versões corrigidas de `mysql2` e `effect`, usadas só pela CLI do Prisma 7.10.1; remova-o quando o Prisma as atualizar. O `latest` do Prisma no npm é a 8 em testes: não instale.
 - O `.env` fica na raiz. O Prisma Client é gerado em `backend/src/generated` (fora do Git) por `npm run dev`, `build` e `typecheck`.
 - O GitHub roda tipos, testes, lint e build a cada PR (`.github/workflows/testes.yml`). O frontend ainda não tem testes próprios.
 - Componentes shadcn/ui sem uso foram removidos: adicione só os necessários, com `npx shadcn@latest add <nome>`.
-- **Próximo passo: Fase 2 (acesso). Apresente o plano e aguarde "pode iniciar".**
+- Fase 2: incremento 2.1 (sessão no banco, cookie `HttpOnly` de 7 dias) concluído em 22/12/2026. O `JWT_SECRET` deixou de existir.
+- **Próximo passo: incremento 2.2 (bloqueio por tentativas), aguardando "pode iniciar".**

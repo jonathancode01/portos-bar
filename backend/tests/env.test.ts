@@ -27,9 +27,8 @@ describe('Variáveis de ambiente', () => {
 
   it('impede a API de iniciar com valores inválidos, sem mostrar o valor', () => {
     const cases: [string, string][] = [
-      ['JWT_SECRET', ''],
-      ['JWT_SECRET', 'segredo-curto'],
-      ['JWT_EXPIRES_IN', 'amanha'],
+      ['NODE_ENV', 'producao'],
+      ['DATABASE_URL', ''],
       ['DATABASE_URL', 'mysql://usuario:senha-secreta@servidor/banco'],
       ['PORT', '99999'],
     ];
