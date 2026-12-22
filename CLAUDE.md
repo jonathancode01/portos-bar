@@ -21,7 +21,8 @@ Stack, comandos e rotas: `README.md`. Fases, arquitetura e decisões em aberto: 
 
 ## Nome
 
-- O sistema se chama **PORTO'S BAR**. O nome antigo, `sistec`, continua só no banco de dados, no repositório e na pasta: renomear o banco ou a pasta sem migrar o volume do Docker abre um banco vazio.
+- O sistema se chama **PORTO'S BAR**. Pasta, repositório e projeto Docker: `portos-bar`. Banco: `portos_bar`. O nome antigo era `sistec`.
+- Não mude o `name` do `docker-compose.yml`: o volume do banco depende dele, e outro nome abre um banco vazio.
 
 ## Regras de negócio
 

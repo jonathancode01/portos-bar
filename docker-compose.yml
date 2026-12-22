@@ -1,4 +1,5 @@
-version: '3.9'
+# nome fixo: os dados do banco não dependem do nome da pasta
+name: portos-bar
 
 services:
   # ============== FRONTEND ==============
@@ -44,7 +45,7 @@ services:
       retries: 5
     container_name: postgres
     environment:
-      POSTGRES_DB: sistec
+      POSTGRES_DB: portos_bar
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
